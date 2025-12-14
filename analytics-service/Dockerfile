@@ -1,21 +1,14 @@
-FROM maven:3.9.9-eclipse-temurin-21 AS builder
+#deploying the analytics service to tomcat servertomcat:9.0 and add commends to understand the dockerfile
+FROM tomcat:9.0
 
-WORKDIR /app
+# Copy the built WAR file from the target directory to the Tomcat webapps directory
+COPY ./target/analytics-service.war /usr/local/tomcat/webapps/analytics-service.war
 
-COPY pom.xml .
+# Expose port 8080 to allow access to the Tomcat server
+EXPOSE 8080
 
-RUN mvn dependency:go-offline -B
+# Set the default command to run the Tomcat server
+ENTRYPOINT [ "executable" ]
 
-COPY src ./src
-
-RUN mvn clean package
-
-FROM openjdk:21-jdk AS runner
-
-WORKDIR /app
-
-COPY --from=builder ./app/target/analytics-service-0.0.1-SNAPSHOT.jar ./app.jar
-
-EXPOSE 4002
-
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# Start Tomcat server
+CMD ["catalina.sh", "run"]
